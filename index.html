@@ -85,6 +85,11 @@ textarea{min-height:96px}
   </section>
   <div class="banner" id="demo" hidden>Fiches d'EXEMPLE avec des numéros fictifs : ne pas envoyer. Importe ton CSV en bas de page pour les remplacer.</div>
 
+  <details id="codebox" style="margin-top:12px"><summary>Charger une campagne (fichier .json)</summary>
+    <label for="campFile">Choisis le fichier de campagne enregistré dans Fichiers</label>
+    <input type="file" id="campFile" accept=".json,application/json,text/plain">
+    <p class="note" id="codeMsg">Version du 30/11 (fichier). Remplace toutes les fiches, après confirmation.</p>
+  </details>
   <div id="alert" style="margin-top:12px" hidden></div>
   <nav class="tabs" id="tabs" aria-label="Filtrer"></nav>
   <main id="list"></main>
@@ -236,9 +241,12 @@ function importHash(){
   const m=location.hash.match(/^#(import|remplacer)=([A-Za-z0-9_-]+)$/);if(!m)return;
   try{history.replaceState(null,"",location.pathname)}catch(e){}
   let list;try{const b=atob(m[2].replace(/-/g,"+").replace(/_/g,"/"));list=JSON.parse(decodeURIComponent(escape(b)))}catch(e){$("where").textContent="Lien d'import illisible.";return}
+  applyImport(m[1],list);
+}
+function applyImport(mode,list){
   let set=null;if(list&&!Array.isArray(list)){set=list.set||null;list=list.rows}
   if(!Array.isArray(list))return;
-  if(m[1]=="remplacer"){
+  if(mode=="remplacer"){
     const old=S.demo?0:S.rows.length;
     if(old&&!confirm("Remplacer les "+old+" fiches actuelles par ces "+list.length+" nouvelles ? Les anciennes seront effacées de ce téléphone."))return;
     S.rows=[];S.demo=false;
@@ -253,7 +261,7 @@ function importHash(){
 }
 function start(){
   try{const i=localStorage.getItem("carnet-ios");if(i!==null)S.ios=i=="1"}catch(e){}
-  S.rows=DEMO;loadSettingsUI();render();
+  S.rows=DEMO;loadSettingsUI();render();$("codebox").open=true;
   (async()=>{
     const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
     const [db,user]=await Promise.all([use("db"),use("user")]);
@@ -274,6 +282,12 @@ function start(){
   })();
 }
 start();
+$("campFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;const msg=t=>{$("codeMsg").textContent=t};
+  try{const j=JSON.parse((await f.text()).replace(/^\uFEFF/,""));applyImport(j.mode||"remplacer",j);msg("");window.scrollTo(0,0)}
+  catch(err){msg("Fichier illisible : choisis le fichier .json de la campagne.")}
+  e.target.value="";
+});
 window.addEventListener("hashchange",()=>{if(!S.col)importHash()});
 $("pasteGo").addEventListener("click",()=>{const v=$("paste").value.trim();const i=v.indexOf("#");const f=i>=0?v.slice(i):"#"+v;
   if(!/^#(import|remplacer)=/.test(f)){$("where").textContent="Ce n'est pas un lien d'import.";return}
