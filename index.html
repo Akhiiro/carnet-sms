@@ -230,10 +230,17 @@ $("csv").addEventListener("change",async e=>{
 
 function mig(x){if(x.tplv!==3){x.tpl2=DEF.tpl2;delete x.tpl3;x.tplv=3}return x}
 function importHash(){
-  const m=location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);if(!m)return;
+  const m=location.hash.match(/^#(import|remplacer)=([A-Za-z0-9_-]+)$/);if(!m)return;
   try{history.replaceState(null,"",location.pathname)}catch(e){}
-  let list;try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));list=JSON.parse(decodeURIComponent(escape(b)))}catch(e){$("where").textContent="Lien d'import illisible.";return}
+  let list;try{const b=atob(m[2].replace(/-/g,"+").replace(/_/g,"/"));list=JSON.parse(decodeURIComponent(escape(b)))}catch(e){$("where").textContent="Lien d'import illisible.";return}
+  let set=null;if(list&&!Array.isArray(list)){set=list.set||null;list=list.rows}
   if(!Array.isArray(list))return;
+  if(m[1]=="remplacer"){
+    const old=S.demo?0:S.rows.length;
+    if(old&&!confirm("Remplacer les "+old+" fiches actuelles par ces "+list.length+" nouvelles ? Les anciennes seront effacées de ce téléphone."))return;
+    S.rows=[];S.demo=false;
+    if(set){S.set=mig({...S.set,...set,tplv:3});loadSettingsUI()}
+  }
   if(S.demo){S.rows=[];S.demo=false}
   const have=new Set(S.rows.map(r=>r.tel));let n=0;
   for(const a of list){const tel=toTel(a[4]);if(!tel||have.has(tel))continue;have.add(tel);
@@ -264,6 +271,7 @@ function start(){
   })();
 }
 start();
+window.addEventListener("hashchange",()=>{if(!S.col)importHash()});
 }
 </script>
 
