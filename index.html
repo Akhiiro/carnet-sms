@@ -102,6 +102,9 @@ textarea{min-height:96px}
       <div style="flex:0 1 120px"><label for="quota">Quota / jour</label><input type="number" id="quota" min="1" max="50"></div>
     </div>
     <div class="row"><button class="btn" id="save">Enregistrer</button><span class="note" id="saved"></span></div>
+    <label for="paste">Coller un lien d'import (remplace ou ajoute des fiches)</label>
+    <div class="row"><input type="text" id="paste" placeholder="https://akhiiro.github.io/carnet-sms/#remplacer=…" style="flex:1 1 200px"><button class="btn" id="pasteGo">Charger</button></div>
+    <p class="note" id="ver">Version du 30/11 (lien collé).</p>
     <label for="csv">Importer le CSV (script ou onglet Prospects exporté en CSV)</label>
     <input type="file" id="csv" accept=".csv,text/csv">
     <p class="note" id="imp">Colonnes reconnues : Entreprise, Ville, Prénom gérant, Nom gérant (ou Gérant), Mobile. Les numéros déjà présents sont ignorés, et seuls les 06/07 sont gardés.</p>
@@ -272,6 +275,9 @@ function start(){
 }
 start();
 window.addEventListener("hashchange",()=>{if(!S.col)importHash()});
+$("pasteGo").addEventListener("click",()=>{const v=$("paste").value.trim();const i=v.indexOf("#");const f=i>=0?v.slice(i):"#"+v;
+  if(!/^#(import|remplacer)=/.test(f)){$("where").textContent="Ce n'est pas un lien d'import.";return}
+  try{history.replaceState(null,"",location.pathname+f)}catch(e){}importHash();$("paste").value="";window.scrollTo(0,0)});
 }
 </script>
 
