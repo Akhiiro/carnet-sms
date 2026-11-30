@@ -85,10 +85,13 @@ textarea{min-height:96px}
   </section>
   <div class="banner" id="demo" hidden>Fiches d'EXEMPLE avec des numéros fictifs : ne pas envoyer. Importe ton CSV en bas de page pour les remplacer.</div>
 
-  <details id="codebox" style="margin-top:12px"><summary>Charger une campagne (fichier .json)</summary>
-    <label for="campFile">Choisis le fichier de campagne enregistré dans Fichiers</label>
+  <details id="codebox" style="margin-top:12px"><summary>Charger une campagne</summary>
+    <label for="campTxt">Colle ici le message de la campagne (copié depuis Claude)</label>
+    <textarea id="campTxt" rows="3" placeholder="Appui long dans le champ → Coller"></textarea>
+    <div class="row"><button class="btn" id="campGo">Charger</button></div>
+    <label for="campFile">…ou choisis le fichier .json de la campagne</label>
     <input type="file" id="campFile" accept=".json,application/json,text/plain">
-    <p class="note" id="codeMsg">Version du 30/11 (fichier). Remplace toutes les fiches, après confirmation.</p>
+    <p class="note" id="codeMsg">Version du 30/11 (coller). Remplace toutes les fiches, après confirmation.</p>
   </details>
   <div id="alert" style="margin-top:12px" hidden></div>
   <nav class="tabs" id="tabs" aria-label="Filtrer"></nav>
@@ -282,6 +285,9 @@ function start(){
   })();
 }
 start();
+$("campGo").addEventListener("click",()=>{const t=$("campTxt").value;const a=t.indexOf("{"),b=t.lastIndexOf("}");
+  try{const j=JSON.parse(t.slice(a,b+1));if(!j.rows)throw 0;applyImport(j.mode||"remplacer",j);$("campTxt").value="";$("codeMsg").textContent="";window.scrollTo(0,0)}
+  catch(e){$("codeMsg").textContent="Texte illisible : copie le message de la campagne en entier, puis recolle-le."}});
 $("campFile").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;const msg=t=>{$("codeMsg").textContent=t};
   try{const j=JSON.parse((await f.text()).replace(/^\uFEFF/,""));applyImport(j.mode||"remplacer",j);msg("");window.scrollTo(0,0)}
